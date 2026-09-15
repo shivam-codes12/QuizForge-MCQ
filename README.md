@@ -91,6 +91,43 @@ npm run dev:client
 | GET/POST/PUT/DELETE | `/api/admin/topics` | Manage topics |
 | GET/POST/PUT/DELETE | `/api/admin/questions` | Manage MCQs |
 
+## Deploy (Railway API + Vercel frontend)
+
+Database stays **yours** — we do not provision MongoDB on Railway. Put your existing `MONGODB_URI` (e.g. Atlas) in Railway env vars. A cloud API **cannot** use `localhost` MongoDB on your PC.
+
+### 1. Backend → [Railway](https://railway.app)
+
+1. New project → **Deploy from GitHub** → select `QuizForge-MCQ`
+2. Set **Root Directory** to `server`
+3. Variables:
+
+| Variable | Value |
+|---|---|
+| `MONGODB_URI` | Your MongoDB URI (Atlas) |
+| `CLIENT_ORIGIN` | Your Vercel URL, e.g. `https://quizforge.vercel.app` (add after frontend deploy; you can update later) |
+| `NODE_ENV` | `production` |
+
+4. Deploy → copy the public HTTPS URL (e.g. `https://….up.railway.app`)
+5. Confirm: open `https://YOUR-API/api/health`
+
+### 2. Frontend → [Vercel](https://vercel.com)
+
+1. New project → import the same GitHub repo
+2. Set **Root Directory** to `client`
+3. Framework preset: Vite (auto)
+4. Environment variable:
+
+| Variable | Value |
+|---|---|
+| `VITE_API_URL` | Railway API URL, **no trailing slash** |
+
+5. Deploy → copy the Vercel URL
+6. Go back to Railway and set `CLIENT_ORIGIN` to that Vercel URL (exact origin, no trailing slash). Redeploy API if needed.
+
+### Local development
+
+Unchanged: leave `VITE_API_URL` empty so Vite proxies `/api` to `localhost:5000`.
+
 ## Notes
 
 - Correct answers are **never sent** to the quiz client; grading happens on the server.
